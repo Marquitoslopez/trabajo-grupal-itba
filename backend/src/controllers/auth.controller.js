@@ -1,12 +1,31 @@
-const bcrypt = require("bcryptjs");
+﻿const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-const crearToken = (user) =>
-  jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+// Generar token JWT.
+const crearToken = (user) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET no está configurado.");
+  }
 
+  return jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
+};
+
+// Validar el formato del cuerpo de la solicitud.
+const validarCuerpoAuth = (body) =>
+  body && typeof body === "object" && !Array.isArray(body);
+
+// POST /api/auth/registro
 const registrar = async (req, res, next) => {
   try {
+    if (!validarCuerpoAuth(req.body)) {
+      return res.status(400).json({
+        error: "El formato de los datos enviados no es válido.",
+      });
+    }
+
     const nombre = String(req.body.nombre || "").trim();
     const email = String(req.body.email || "")
       .trim()
@@ -75,8 +94,15 @@ const registrar = async (req, res, next) => {
   }
 };
 
+// POST /api/auth/login
 const login = async (req, res, next) => {
   try {
+    if (!validarCuerpoAuth(req.body)) {
+      return res.status(400).json({
+        error: "El formato de los datos enviados no es válido.",
+      });
+    }
+
     const email = String(req.body.email || "")
       .trim()
       .toLowerCase();
@@ -110,6 +136,7 @@ const login = async (req, res, next) => {
   }
 };
 
+// GET /api/auth/me
 const perfilActual = (req, res) => {
   res.json({
     user: {

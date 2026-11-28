@@ -11,7 +11,10 @@ const pedidosRouter = require("./routes/pedidos.routes");
 const app = express();
 
 // Middlewares generales
-app.use(cors({ origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",") : "http://localhost:5173" }));
+const origenesPermitidos = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(",").map((origen) => origen.trim())
+  : "http://localhost:5173";
+app.use(cors({ origin: origenesPermitidos }));
 app.use(logger);
 app.use(express.json());
 

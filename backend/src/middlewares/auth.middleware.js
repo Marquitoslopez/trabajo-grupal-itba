@@ -1,6 +1,6 @@
-
-const jwt = require("jsonwebtoken");
+﻿const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const mongoose = require("mongoose");
 
 const verificarToken = async (req, res, next) => {
   try {
@@ -33,6 +33,12 @@ const verificarToken = async (req, res, next) => {
       }
 
       return next(error);
+    }
+
+    if (!decoded || !mongoose.isValidObjectId(decoded.id)) {
+      return res.status(401).json({
+        error: "La sesión no es válida.",
+      });
     }
 
     const user = await User.findById(decoded.id).select("_id nombre email rol");

@@ -116,7 +116,7 @@ const orderSchema = new mongoose.Schema(
     estado: {
       type: String,
       enum: ["pendiente", "confirmado", "cancelado"],
-      default: "confirmado",
+      default: "pendiente",
     },
   },
   {

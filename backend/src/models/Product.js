@@ -32,7 +32,7 @@ const productSchema = new mongoose.Schema(
       min: [0, "El stock no puede ser negativo"],
       validate: {
         validator: Number.isSafeInteger,
-        message: "El stock debe ser un número entero positivo y válido.",
+        message: "El stock debe ser un número entero válido.",
       },
     },
 
