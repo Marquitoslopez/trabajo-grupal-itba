@@ -72,7 +72,7 @@ export default function CartPanel() {
 
   const handleViewProduct = (productId) => {
     closeCart();
-    navigate(`/producto/${productId}`);
+    navigate(`/productos/${productId}`);
   };
 
   const handleCheckout = () => {
