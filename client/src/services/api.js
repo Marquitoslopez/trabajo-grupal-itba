@@ -202,3 +202,24 @@ export async function getMisPedidos(token) {
 
   return body;
 }
+// Envía un mensaje desde el formulario de contacto.
+export async function sendContactMessage(payload) {
+  const response = await fetch(`${API_BASE}/contacto`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const body = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(body.error || "No se pudo enviar el mensaje.");
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return body;
+}

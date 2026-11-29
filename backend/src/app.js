@@ -7,6 +7,7 @@ const logger = require("./middlewares/logger");
 const notFound = require("./middlewares/notFound");
 const errorHandler = require("./middlewares/errorHandler");
 const pedidosRouter = require("./routes/pedidos.routes");
+const contactoRouter = require("./routes/contacto.routes");
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use(express.json());
 app.use("/api/productos", productosRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/pedidos", pedidosRouter);
+app.use("/api/contacto", contactoRouter);
 
 // 404 general
 app.use(notFound);

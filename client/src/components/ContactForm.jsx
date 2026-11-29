@@ -1,5 +1,7 @@
+
 import { useEffect, useRef, useState } from 'react';
 
+import { sendContactMessage } from '../services/api';
 import { useCart } from '../context/CartContext';
 
 const INITIAL_FORM = {
@@ -18,6 +20,8 @@ export default function ContactForm() {
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const privacyLinkRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -36,6 +40,8 @@ export default function ContactForm() {
       ...prev,
       [name]: '',
     }));
+
+    setSubmitError('');
 
     if (sent) {
       setSent(false);
@@ -143,35 +149,49 @@ export default function ContactForm() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (isSubmitting) return;
 
     const isValid = validate();
 
-    if (!isValid) {
-      return;
-    }
+    if (!isValid) return;
 
-    console.log('Datos del formulario de contacto:', form);
+    setIsSubmitting(true);
+    setSubmitError('');
 
-    setSent(true);
-    showToast('Mensaje enviado correctamente');
+    try {
+      await sendContactMessage(form);
 
-    setForm(INITIAL_FORM);
-    setErrors({});
+      setSent(true);
+      showToast('Mensaje enviado correctamente');
 
-    clearTimeout(sentTimerRef.current);
+      setForm(INITIAL_FORM);
+      setErrors({});
 
-    sentTimerRef.current = setTimeout(() => {
-      setSent(false);
-    }, 5000);
+      clearTimeout(sentTimerRef.current);
 
-    requestAnimationFrame(() => {
-      confirmationRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
+      sentTimerRef.current = setTimeout(() => {
+        setSent(false);
+      }, 5000);
+
+      requestAnimationFrame(() => {
+        confirmationRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        });
       });
-    });
+    } catch (error) {
+      console.error('Error al enviar el formulario:', error);
+
+      setSubmitError(
+        error.message ||
+        'No se pudo enviar el mensaje. Intentá nuevamente.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   useEffect(() => {
@@ -250,10 +270,7 @@ export default function ContactForm() {
               className="contact-form__label"
             >
               Nombre y Apellido{' '}
-              <span
-                className="contact-form__required"
-                aria-hidden="true"
-              >
+              <span className="contact-form__required" aria-hidden="true">
                 *
               </span>
             </label>
@@ -262,18 +279,13 @@ export default function ContactForm() {
               type="text"
               id="full-name"
               name="name"
-              className={`contact-form__input ${
-                errors.name ? 'input-error' : ''
-              }`}
+              className={`contact-form__input ${errors.name ? 'input-error' : ''
+                }`}
               value={form.name}
               onChange={handleChange}
               onBlur={() => {
                 const error = validateName();
-
-                setErrors((prev) => ({
-                  ...prev,
-                  name: error,
-                }));
+                setErrors((prev) => ({ ...prev, name: error }));
               }}
               placeholder="Ej: Lucía Gómez"
               autoComplete="name"
@@ -281,10 +293,7 @@ export default function ContactForm() {
               aria-describedby="full-name-error"
             />
 
-            <p
-              id="full-name-error"
-              className="contact-form__error"
-            >
+            <p id="full-name-error" className="contact-form__error">
               {errors.name || ''}
             </p>
           </div>
@@ -296,10 +305,7 @@ export default function ContactForm() {
               className="contact-form__label"
             >
               Correo Electrónico{' '}
-              <span
-                className="contact-form__required"
-                aria-hidden="true"
-              >
+              <span className="contact-form__required" aria-hidden="true">
                 *
               </span>
             </label>
@@ -308,18 +314,13 @@ export default function ContactForm() {
               type="email"
               id="email"
               name="email"
-              className={`contact-form__input ${
-                errors.email ? 'input-error' : ''
-              }`}
+              className={`contact-form__input ${errors.email ? 'input-error' : ''
+                }`}
               value={form.email}
               onChange={handleChange}
               onBlur={() => {
                 const error = validateEmail();
-
-                setErrors((prev) => ({
-                  ...prev,
-                  email: error,
-                }));
+                setErrors((prev) => ({ ...prev, email: error }));
               }}
               placeholder="tu@email.com"
               autoComplete="email"
@@ -327,10 +328,7 @@ export default function ContactForm() {
               aria-describedby="email-error"
             />
 
-            <p
-              id="email-error"
-              className="contact-form__error"
-            >
+            <p id="email-error" className="contact-form__error">
               {errors.email || ''}
             </p>
           </div>
@@ -348,18 +346,13 @@ export default function ContactForm() {
               type="tel"
               id="phone"
               name="phone"
-              className={`contact-form__input ${
-                errors.phone ? 'input-error' : ''
-              }`}
+              className={`contact-form__input ${errors.phone ? 'input-error' : ''
+                }`}
               value={form.phone}
               onChange={handleChange}
               onBlur={() => {
                 const error = validatePhone();
-
-                setErrors((prev) => ({
-                  ...prev,
-                  phone: error,
-                }));
+                setErrors((prev) => ({ ...prev, phone: error }));
               }}
               placeholder="+54 11 2233-4455"
               autoComplete="tel"
@@ -367,10 +360,7 @@ export default function ContactForm() {
               aria-describedby="phone-error"
             />
 
-            <p
-              id="phone-error"
-              className="contact-form__error"
-            >
+            <p id="phone-error" className="contact-form__error">
               {errors.phone || ''}
             </p>
           </div>
@@ -382,10 +372,7 @@ export default function ContactForm() {
               className="contact-form__label"
             >
               Motivo de Consulta{' '}
-              <span
-                className="contact-form__required"
-                aria-hidden="true"
-              >
+              <span className="contact-form__required" aria-hidden="true">
                 *
               </span>
             </label>
@@ -394,9 +381,8 @@ export default function ContactForm() {
               <select
                 name="subject"
                 id="subject"
-                className={`contact-form__select ${
-                  errors.subject ? 'input-error' : ''
-                }`}
+                className={`contact-form__select ${errors.subject ? 'input-error' : ''
+                  }`}
                 value={form.subject}
                 onChange={handleChange}
                 aria-invalid={!!errors.subject}
@@ -405,33 +391,25 @@ export default function ContactForm() {
                 <option value="" disabled>
                   Seleccioná una opción
                 </option>
-
                 <option value="catalogo">
                   Consulta sobre un producto del catálogo
                 </option>
-
                 <option value="pedido">
                   Estado de mi pedido
                 </option>
-
                 <option value="medida">
                   Cotización para proyecto a medida
                 </option>
-
                 <option value="showroom">
                   Visita guiada al Showroom
                 </option>
-
                 <option value="otro">
                   Otro motivo
                 </option>
               </select>
             </div>
 
-            <p
-              id="subject-error"
-              className="contact-form__error"
-            >
+            <p id="subject-error" className="contact-form__error">
               {errors.subject || ''}
             </p>
           </div>
@@ -443,10 +421,7 @@ export default function ContactForm() {
               className="contact-form__label"
             >
               Mensaje{' '}
-              <span
-                className="contact-form__required"
-                aria-hidden="true"
-              >
+              <span className="contact-form__required" aria-hidden="true">
                 *
               </span>
             </label>
@@ -455,28 +430,20 @@ export default function ContactForm() {
               id="message"
               name="message"
               rows="5"
-              className={`contact-form__textarea ${
-                errors.message ? 'input-error' : ''
-              }`}
+              className={`contact-form__textarea ${errors.message ? 'input-error' : ''
+                }`}
               value={form.message}
               onChange={handleChange}
               onBlur={() => {
                 const error = validateMessage();
-
-                setErrors((prev) => ({
-                  ...prev,
-                  message: error,
-                }));
+                setErrors((prev) => ({ ...prev, message: error }));
               }}
               placeholder="Escribí aquí los detalles de tu consulta..."
               aria-invalid={!!errors.message}
               aria-describedby="message-error"
             />
 
-            <p
-              id="message-error"
-              className="contact-form__error"
-            >
+            <p id="message-error" className="contact-form__error">
               {errors.message || ''}
             </p>
           </div>
@@ -512,20 +479,24 @@ export default function ContactForm() {
               </span>
             </label>
 
-            <p
-              id="privacy-error"
-              className="contact-form__error"
-            >
+            <p id="privacy-error" className="contact-form__error">
               {errors.privacy || ''}
             </p>
           </div>
         </div>
 
+        {submitError && (
+          <p className="contact-form__error" role="alert">
+            {submitError}
+          </p>
+        )}
+
         <button
           type="submit"
           className="btn btn--gold-pill contact-form__submit"
+          disabled={isSubmitting}
         >
-          Enviar Mensaje
+          {isSubmitting ? 'Enviando...' : 'Enviar Mensaje'}
         </button>
       </form>
 
