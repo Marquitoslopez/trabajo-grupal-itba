@@ -14,7 +14,8 @@ const app = express();
 // Middlewares generales
 const origenesPermitidos = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(",").map((origen) => origen.trim())
-  : "http://localhost:5173";
+  : ["http://localhost:5173"];
+
 app.use(cors({ origin: origenesPermitidos }));
 app.use(logger);
 app.use(express.json());
