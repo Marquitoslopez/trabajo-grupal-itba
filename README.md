@@ -9,7 +9,7 @@
 
 E-commerce de muebles artesanales desarrollado como proyecto grupal para el **ITBA (Instituto Tecnológico de Buenos Aires)**.
 
-La aplicación utiliza una arquitectura MERN, con React en el frontend, Node.js y Express en el backend y MongoDB como sistema de persistencia
+La aplicación utiliza una arquitectura MERN, con React en el frontend, Node.js y Express en el backend y MongoDB como sistema de persistencia.
 
 > **Estado actual:** TP 1, TP 2 y TP 3 completados. En TP 4 se integraron autenticación, autorización por roles, administración de productos, carrito y favoritos por usuario, checkout e historial de pedidos. La integración funcional de Sprint 7–8 está implementada; las verificaciones finales de entrega y despliegue quedan sujetas a la revisión del equipo.
 
