@@ -128,7 +128,7 @@ export default function SearchPanel({ isOpen, onOpen, onClose }) {
 
   const goToProduct = (id) => {
     onClose();
-    viewProduct(id);
+    navigate(`/productos/${id}`);
   };
 
   const goToCatalog = () => {
