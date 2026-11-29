@@ -1054,7 +1054,7 @@ La integración funcional se encuentra implementada. Las verificaciones finales 
 
 # Demo y despliegue
 
-El proyecto cuenta con despliegues del frontend y backend.
+El proyecto cuenta con despliegues del frontend y backend
 
 | Servicio | Plataforma | Enlace |
 |---|---|---|
