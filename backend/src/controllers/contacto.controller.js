@@ -110,7 +110,12 @@ const enviarMensajeContacto = async (req, res) => {
       message: "Tu mensaje fue enviado correctamente.",
     });
   } catch (error) {
-    console.error("Error al enviar mensaje de contacto:", error.message);
+    console.error("Error al enviar mensaje de contacto:", {
+      message: error.message,
+      code: error.code,
+      command: error.command,
+      responseCode: error.responseCode,
+    });
 
     return res.status(500).json({
       error: "No se pudo enviar el mensaje. Intentá nuevamente más tarde.",
