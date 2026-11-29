@@ -19,7 +19,7 @@ const INITIAL_CUSTOMER = {
 
 export default function Checkout() {
     const { cart, clearCart, getGroupedCart } = useCart();
-    const { token, isAuthenticated, authLoading } = useAuth();
+    const { token, user, isAuthenticated, authLoading } = useAuth();
 
     const [productsMap, setProductsMap] = useState({});
     const [customer, setCustomer] = useState(INITIAL_CUSTOMER);
@@ -27,6 +27,15 @@ export default function Checkout() {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [order, setOrder] = useState(null);
+
+    // Completar nombre y email con los datos de la sesión.
+    useEffect(() => {
+        setCustomer((current) => ({
+            ...current,
+            nombre: user?.nombre || '',
+            email: user?.email || '',
+        }));
+    }, [user?.nombre, user?.email]);
 
     useEffect(() => {
         let active = true;

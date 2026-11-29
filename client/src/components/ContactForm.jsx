@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { sendContactMessage } from '../services/api';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 
 const INITIAL_FORM = {
   name: '',
@@ -15,6 +16,7 @@ const INITIAL_FORM = {
 
 export default function ContactForm() {
   const { showToast } = useCart();
+  const { user } = useAuth();
 
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
@@ -27,6 +29,15 @@ export default function ContactForm() {
   const closeButtonRef = useRef(null);
   const sentTimerRef = useRef(null);
   const confirmationRef = useRef(null);
+
+  // Completar nombre y correo con los datos de la sesión.
+  useEffect(() => {
+    setForm((current) => ({
+      ...current,
+      name: user?.nombre || '',
+      email: user?.email || '',
+    }));
+  }, [user?.nombre, user?.email]);
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
@@ -59,7 +70,7 @@ export default function ContactForm() {
       return 'El nombre debe tener al menos 3 caracteres.';
     }
 
-    if (!/^[a-zA-ZÁÉÍÓÚáéíóúÑñÜü\s]+$/.test(value)) {
+    if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/.test(value)) {
       return 'El nombre solo puede contener letras y espacios.';
     }
 
@@ -167,7 +178,13 @@ export default function ContactForm() {
       setSent(true);
       showToast('Mensaje enviado correctamente');
 
-      setForm(INITIAL_FORM);
+      // Limpiar el formulario conservando los datos de la sesión.
+      setForm({
+        ...INITIAL_FORM,
+        name: user?.nombre || '',
+        email: user?.email || '',
+      });
+
       setErrors({});
 
       clearTimeout(sentTimerRef.current);
